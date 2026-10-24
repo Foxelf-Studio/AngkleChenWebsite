@@ -37,6 +37,12 @@ const about = defineCollection({
     appsIntro: z.string().default("这些年随手做的小工具，全部免费、无广告、本地优先。如果喜欢，欢迎来文章里留言告诉我。"),
     email: z.string().default(""),
     github: z.string().default(""),
+    /* 页脚最底部那行浏览器提示（2026-10-24 新增）。
+       默认值写成和 about.md 一致 —— 万一哪天 about.md 少了这个字段，
+       页面仍然有这句提示，不会突然消失。想彻底隐藏就把它设成空字符串。 */
+    footerNote: z
+      .string()
+      .default("建议使用 Edge、Chrome 浏览器访问，避免显示异常。"),
   }),
 });
 

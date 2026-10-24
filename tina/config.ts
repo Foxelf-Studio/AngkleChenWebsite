@@ -185,6 +185,13 @@ export default defineConfig({
             label: "GitHub",
           },
           {
+            type: "string",
+            name: "footerNote",
+            label: "页脚底部提示",
+            description:
+              "全站页脚最底部、版权右侧那行小字。留空则不显示。",
+          },
+          {
             type: "rich-text",
             name: "body",
             label: "关于页正文",

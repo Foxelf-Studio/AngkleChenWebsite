@@ -8,6 +8,7 @@ appsTitle: 陈叔叔系列软件
 appsIntro: 全部开源、免费、无广告。为爱发电
 email: Thetimeflies@vip.qq.com
 github: Foxelf-Studio
+footerNote: 建议使用 Edge、Chrome 浏览器访问，避免显示异常。
 ---
 
 我是咸鱼大法，喜欢自称陈叔叔

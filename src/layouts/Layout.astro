@@ -17,6 +17,7 @@ const siteTitle = site.siteTitle || "陈叔叔的奇幻空间";
 const siteSubtitle = site.siteSubtitle || "";
 const email = site.email || "";
 const github = site.github || "";
+const footerNote = site.footerNote ?? "";
 ---
 
 <!DOCTYPE html>
@@ -171,7 +172,20 @@ const github = site.github || "";
           </label>
         </div>
 
-        <p class="text-white/50 text-xs mt-8">© 2026 {siteTitle}</p>
+        <!-- 页脚底部：版权 + 浏览器提示（同一行，窄屏自动换行堆叠）。
+             提示文案来自 CMS（about.md 的 footerNote），可后台改；设空则不显示。 -->
+        <div
+          class="mt-8 flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
+        >
+          <p class="text-white/50 text-xs">© 2026 {siteTitle}</p>
+          {
+            footerNote && (
+              <p class="text-white/50 text-xs leading-relaxed md:text-right">
+                {footerNote}
+              </p>
+            )
+          }
+        </div>
       </div>
     </footer>
     </div>
