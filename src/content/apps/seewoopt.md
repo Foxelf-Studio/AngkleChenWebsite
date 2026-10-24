@@ -1,7 +1,7 @@
 ---
 name: 陈叔叔希沃优化工具
 icon: "\U0001F570️"
-version: v26.6.9
+version: v26.10.19
 tag: 实用工具
 platforms:
   - Windows

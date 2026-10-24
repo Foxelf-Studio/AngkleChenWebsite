@@ -86,7 +86,9 @@ export default defineConfig({
           {
             type: "string",
             name: "version",
-            label: "版本",
+            label: "版本（兜底值）",
+            description:
+              "⚠️ 这里改的数字**通常不会显示**。/apps 的版本号在构建时自动从 GitHub Releases 抓取，以那边为准。这里只在抓取失败（网络/限流/仓库无发行版）时兜底。想让版本号更新，去 GitHub 发 Release。",
           },
           {
             type: "string",

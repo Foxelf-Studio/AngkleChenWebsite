@@ -2,9 +2,13 @@
 import Layout from "../layouts/Layout.astro";
 import { getCollection, getEntry } from "astro:content";
 import { card, cardHover, btn, tagChip, platformChip, trans } from "../lib/glass";
+import { withLatestVersions } from "../lib/releases";
 import EmptyState from "../components/EmptyState.astro";
 
-const apps = await getCollection("apps");
+/* 版本号在**构建时**从 GitHub Releases 取（见 src/lib/releases.ts）。
+   markdown 里的 `version` 只是兜底：API 失败/限流/非 GitHub 链接时用它。
+   新鲜度靠 .github/workflows/refresh-releases.yml 定时触发重建。 */
+const apps = await withLatestVersions(await getCollection("apps"));
 
 const aboutEntry = await getEntry("about", "about");
 const appsTitle = aboutEntry?.data.appsTitle || "陈叔叔的软件";
