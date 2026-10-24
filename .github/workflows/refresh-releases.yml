@@ -1,0 +1,53 @@
+name: Refresh app versions
+
+# /apps 页面上的版本号在**构建时**从 GitHub Releases 抓取
+# （逻辑在 src/lib/releases.ts）。静态站构建完就是死的，
+# 所以需要定期触发 Cloudflare Pages 重新构建 —— 就是本工作流的作用。
+#
+# 它自己不抓版本、不构建，只做一件事：打 Cloudflare Deploy Hook。
+# 真正干活的是 CF 上的 `npm run build`。
+
+on:
+  schedule:
+    # 每天 20:00 UTC = 次日 04:00（北京时间）。
+    # GitHub 的 cron 只有 UTC；免费额度的定时任务是"尽力而为"，
+    # 高负载时可能延迟几十分钟，对版本号来说无所谓。
+    - cron: "0 20 * * *"
+  workflow_dispatch: # 允许在 Actions 页面手动点一下，立刻刷新
+
+permissions: {}
+
+concurrency:
+  group: refresh-app-versions
+  cancel-in-progress: false
+
+jobs:
+  trigger-rebuild:
+    name: Trigger Cloudflare Pages rebuild
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate deploy hook secret
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::缺少仓库 Secret：CLOUDFLARE_DEPLOY_HOOK"
+            echo "在 Cloudflare Pages → 你的项目 → Settings → Builds & deployments"
+            echo "→ Deploy hooks 里新建一个（分支选 main），把生成的 URL"
+            echo "存到 GitHub 仓库 Settings → Secrets and variables → Actions，"
+            echo "名字必须是 CLOUDFLARE_DEPLOY_HOOK。"
+            exit 1
+          fi
+
+      - name: POST deploy hook
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          code=$(curl -sS -o /tmp/resp.json -w '%{http_code}' \
+            --max-time 30 -X POST "$HOOK")
+          echo "HTTP $code"
+          cat /tmp/resp.json || true
+          case "$code" in
+            2*) echo "✅ 已触发 Cloudflare Pages 重建" ;;
+            *)  echo "::error::Deploy hook 返回 HTTP $code"; exit 1 ;;
+          esac
