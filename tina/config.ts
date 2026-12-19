@@ -137,6 +137,47 @@ export default defineConfig({
         ],
       },
       {
+        name: "resources",
+        label: "资源（外链）",
+        path: "src/content/resources",
+        format: "md",
+        fields: [
+          {
+            type: "string",
+            name: "title",
+            label: "网站名称",
+            isTitle: true,
+            required: true,
+          },
+          {
+            type: "string",
+            name: "description",
+            label: "简介",
+            ui: {
+              component: "textarea",
+            },
+          },
+          {
+            type: "string",
+            name: "url",
+            label: "网址",
+            required: true,
+            description: "点击卡片会新窗口打开这个地址",
+          },
+          {
+            type: "string",
+            name: "tag",
+            label: "分类标签",
+          },
+          {
+            type: "number",
+            name: "order",
+            label: "排序",
+            description: "数字越小越靠前",
+          },
+        ],
+      },
+      {
         name: "about",
         label: "关于与站点",
         path: "src/content/about",

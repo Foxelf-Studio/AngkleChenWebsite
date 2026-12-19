@@ -1,0 +1,70 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+import { card, cardHover, tagChip, trans } from "../lib/glass";
+import EmptyState from "../components/EmptyState.astro";
+
+const resources = (await getCollection("resources")).sort(
+  (a, b) => (a.data.order ?? 0) - (b.data.order ?? 0)
+);
+
+function host(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+---
+
+<Layout title="资源 · 陈叔叔的奇幻空间">
+  <section class="py-16 md:py-24 px-6 md:px-8">
+    <div class="max-w-4xl mx-auto fade-in">
+      <h1 class="font-semibold text-white text-3xl md:text-5xl">资源</h1>
+      <p class="text-white/80 text-sm md:text-base mt-4 max-w-xl leading-relaxed">
+        一些我平时在用的网站，点击卡片直接跳转。
+      </p>
+      <div class="mt-10">
+        {
+          resources.length === 0 ? (
+            <EmptyState
+              icon="🔗"
+              title="还没有资源"
+              message="这里暂时还是空的。收藏到好用的网站后会出现在这里。"
+              actionLabel="回到文章列表"
+              actionHref="/"
+            />
+          ) : (
+            <div class="flex flex-col gap-4 md:gap-6">
+              {resources.map((r) => (
+                <a
+                  href={r.data.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={`group block ${card} ${cardHover} ${trans} px-6 py-5 md:px-8 md:py-6`}
+                >
+                  <div class="flex items-start justify-between gap-4 md:gap-6">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-3">
+                        <h2 class="font-semibold text-white text-xl md:text-2xl">{r.data.title}</h2>
+                        {r.data.tag && <span class={tagChip}>{r.data.tag}</span>}
+                      </div>
+                      <p class="text-white/50 text-sm leading-relaxed mt-2">{r.data.description}</p>
+                      <p class="text-white/50 text-xs font-mono mt-3">{host(r.data.url)}</p>
+                    </div>
+                    <span
+                      class={`shrink-0 text-sm text-white/50 group-hover:text-white ${trans}`}
+                      aria-hidden="true"
+                    >
+                      访问 ↗
+                    </span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Layout>

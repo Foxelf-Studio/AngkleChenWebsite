@@ -6,7 +6,7 @@ heroCta: 看看我做的软件
 heroCtaLink: /apps
 appsTitle: 陈叔叔系列软件
 appsIntro: 全部开源、免费、无广告。为爱发电
-email: Thetimeflies@vip.qq.com
+email: SeenyDafa@gmail.com
 github: Foxelf-Studio
 footerNote: 建议使用 Edge、Chrome 浏览器访问，避免显示异常。
 ---

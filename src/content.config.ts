@@ -31,6 +31,18 @@ const apps = defineCollection({
   }),
 });
 
+/* 资源页（/resource）的外链收藏：一条 = 一个站点 */
+const resources = defineCollection({
+  loader: glob({ base: "./src/content/resources", pattern: "**/*.md" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().default(""),
+    url: z.string(),
+    tag: z.string().default(""),
+    order: z.number().default(0),
+  }),
+});
+
 const about = defineCollection({
   loader: glob({ base: "./src/content/about", pattern: "**/*.md" }),
   schema: z.object({
@@ -52,4 +64,4 @@ const about = defineCollection({
   }),
 });
 
-export const collections = { posts, apps, about };
+export const collections = { posts, apps, resources, about };
