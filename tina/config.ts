@@ -81,7 +81,21 @@ export default defineConfig({
           {
             type: "string",
             name: "icon",
-            label: "图标（emoji）",
+            label: "图标（emoji，没有 Logo 时兜底）",
+            description: "有 Logo 图片时这个不显示；只在 Logo 留空时当占位图标用。",
+          },
+          {
+            type: "image",
+            name: "logo",
+            label: "Logo 图片",
+            description:
+              "程序图标，建议 256×256 的 PNG。填了就显示图片；留空才退回上面的 emoji 图标。",
+          },
+          {
+            type: "number",
+            name: "order",
+            label: "排序",
+            description: "数字越小越靠前；相同则按文件名顺序。",
           },
           {
             type: "string",
@@ -104,7 +118,7 @@ export default defineConfig({
             ui: {
               component: "tags",
             },
-            options: ["Windows", "安卓", "macOS", "Linux", "iOS", "Web"],
+            options: ["Windows", "Wear OS", "安卓", "macOS", "Linux", "iOS", "Web"],
           },
           {
             type: "string",

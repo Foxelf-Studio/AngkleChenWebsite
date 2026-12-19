@@ -19,12 +19,24 @@
  *   这就是保留 `version` 字段的唯一作用 —— 它是兜底值，不是主数据源。
  *
  * 【限流】
- *   未认证：60 次/小时/IP。本站两个软件 = 两次请求，构建频率极低，够用。
+ *   未认证：60 次/小时/IP。本站目前 4 个指向 GitHub 的软件 = 4 次请求
+ *   （FeDrop 还没发版、downloadUrl 留空，不请求），构建频率极低，够用。
  *   若将来软件变多或构建频繁，在 Cloudflare 环境变量里加 `GITHUB_TOKEN`
  *   （只需 public_repo 读权限）即可提到 5000 次/小时。代码已支持。
  */
 
 const TIMEOUT_MS = 6000;
+
+/**
+ * 版本号统一成 `v` 前缀。
+ * 各仓库的 tag 写法不统一（WraivePlus 用 `1.3.2`，其余用 `v1.0.3`），
+ * 而卡片上既有软件都是 `v` 开头 —— 不做归一就会新旧两种风格混排。
+ * 只给「纯数字开头」的 tag 补前缀，非版本形态的 tag 原样保留。
+ */
+export function normalizeTag(tag: string): string {
+  const t = tag.trim();
+  return /^\d/.test(t) ? `v${t}` : t;
+}
 
 /** 同一仓库在一次构建里只请求一次（多个软件可能指向同一 repo） */
 const cache = new Map<string, Promise<string | null>>();
@@ -117,7 +129,7 @@ export async function withLatestVersions<
       }
       return {
         ...app,
-        data: { ...app.data, version: tag },
+        data: { ...app.data, version: normalizeTag(tag) },
         versionSource: "github" as const,
       };
     })

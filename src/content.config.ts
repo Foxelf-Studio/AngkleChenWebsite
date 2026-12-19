@@ -16,7 +16,13 @@ const apps = defineCollection({
   loader: glob({ base: "./src/content/apps", pattern: "**/*.md" }),
   schema: z.object({
     name: z.string(),
+    /* 图标（emoji）：仅在没填 logo 时兜底显示 */
     icon: z.string().default("📦"),
+    /* Logo 图片路径（public 下的绝对路径，例如 /uploads/apps/wraive-plus.png）。
+       有值就显示图片，没值才退回 emoji 图标。 */
+    logo: z.string().default(""),
+    /* 卡片排序：数字小的排前面；相同则保持文件名顺序 */
+    order: z.number().default(0),
     version: z.string().default(""),
     tag: z.string().default(""),
     platforms: z.array(z.string()).default([]),

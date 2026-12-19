@@ -8,7 +8,13 @@ import EmptyState from "../components/EmptyState.astro";
 /* 版本号在**构建时**从 GitHub Releases 取（见 src/lib/releases.ts）。
    markdown 里的 `version` 只是兜底：API 失败/限流/非 GitHub 链接时用它。
    新鲜度靠 .github/workflows/refresh-releases.yml 定时触发重建。 */
-const apps = await withLatestVersions(await getCollection("apps"));
+const apps = (
+  await withLatestVersions(await getCollection("apps"))
+).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+
+/* Logo 路径容错：Tina 的 image 字段可能存成 `uploads/xxx.png`（无前导斜杠），
+   统一补成 `/uploads/xxx.png` 再当 src 用。 */
+const logoSrc = (logo: string) => (logo.startsWith("/") ? logo : `/${logo}`);
 
 const aboutEntry = await getEntry("about", "about");
 const appsTitle = aboutEntry?.data.appsTitle || "陈叔叔的软件";
@@ -39,7 +45,23 @@ const appsIntro =
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {apps.map((app) => (
                 <div class={`${card} ${cardHover} ${trans} p-6 md:p-8`}>
-                  <div class="text-3xl mb-4">{app.data.icon}</div>
+                  {app.data.logo ? (
+                    /* 程序 Logo：56px 圆角方图，圆角比例对齐图标自身的圆角（约 22%）。
+                       ring 只做「让深色图标在玻璃底上有边界」，静态无变化。 */
+                    <div class="mb-4 w-14 h-14 rounded-xl overflow-hidden ring-1 ring-white/10 shadow-[0_8px_20px_rgba(3,7,18,0.45)]">
+                      <img
+                        src={logoSrc(app.data.logo)}
+                        alt=""
+                        width="56"
+                        height="56"
+                        loading="lazy"
+                        decoding="async"
+                        class="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div class="text-3xl mb-4">{app.data.icon}</div>
+                  )}
                   <div class="flex items-center justify-between gap-4 mb-2">
                     <h3 class="font-semibold text-white text-xl md:text-2xl">{app.data.name}</h3>
                     <span class="text-[#E4B863] text-xs font-mono">{app.data.version}</span>
